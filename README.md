@@ -173,3 +173,4 @@ Expected sequence:
 - [ ] `surge_speed` — keep ≤0.4 to avoid knocking the flare over vs bumping cleanly
 - [ ] `reverse_sec` — long enough to fully clear the flare before searching for the next
 - [ ] `search_yaw_rate` — slow enough not to overshoot the narrow flare (1.6 cm diameter!)
+# sauvc-task4
