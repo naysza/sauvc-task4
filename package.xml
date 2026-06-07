@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>sauvc_task4_sim</name>
+  <version>0.1.0</version>
+  <description>
+    SAUVC 2026 Task 4 — Communication &amp; Localization.
+    Terminal-testable ROS 2 Humble BehaviorTree.CPP v4 package.
+    AUV receives the flare-bump order (R/Y/B) via a mock comms topic,
+    then localises and bumps each coloured flare in the correct sequence.
+  </description>
+
+  <maintainer email="team@seriousgamesnot.oss">seriousgamesnot-oss</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>behaviortree_cpp</depend>
+
+  <exec_depend>python3-rclpy</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

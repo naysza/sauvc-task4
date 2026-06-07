@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SAUVC 2026 Task 4 — Communication & Localization
+  BehaviorTree.CPP v4 XML
+
+  Points:
+    20 pts  per flare bumped (any order)          = max 60 pts
+    60 pts  bonus if all 3 bumped in given order  = max 120 pts total
+
+  Order example: "R-B-Y"  (communicated after Navigation task succeeds)
+
+  BT Structure:
+  ─────────────────────────────────────────────────────────────
+  Sequence (root)
+  ├─ DiveToDepth            dive to operating depth
+  └─ Repeat (3 times, one per flare)
+       └─ Sequence: BumpOneFlare
+            ├─ SetNextTarget        read order[bumped_count]
+            ├─ Fallback             search until flare visible
+            │    ├─ IsTargetFlareVisible
+            │    └─ SearchForFlare
+            ├─ AlignWithFlare       null yaw error
+            └─ ApproachAndBump     approach + bump + reverse
+  ─────────────────────────────────────────────────────────────
+  Note: Repeat(3) keeps re-entering BumpOneFlare; each pass
+  SetNextTarget advances the target by reading bumped_count.
+-->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+
+  <!-- ── Subtree: bump one flare then return SUCCESS ──────────────────────── -->
+  <BehaviorTree ID="BumpOneFlare">
+    <Sequence name="BumpOneFlareSEQ">
+
+      <!-- Decide which colour to target this pass -->
+      <SetNextTarget
+        order="{order}"
+        bumped_count="{bumped_count}"
+        current_target="{current_target}" />
+
+      <!-- Search in place until target flare is in frame -->
+      <Fallback name="FindTargetFlare">
+        <IsTargetFlareVisible
+          flare_visible="{flare_visible}"
+          flare_color="{flare_color}"
+          current_target="{current_target}" />
+        <SearchForFlare
+          flare_visible="{flare_visible}"
+          flare_color="{flare_color}"
+          current_target="{current_target}"
+          search_yaw_rate="0.30"
+          cmd_yaw="{cmd_yaw}"
+          cmd_surge="{cmd_surge}"
+          cmd_sway="{cmd_sway}" />
+      </Fallback>
+
+      <!-- Fine-align heading onto the flare -->
+      <AlignWithFlare
+        flare_yaw_error="{flare_yaw_error}"
+        yaw_kp="0.004"
+        align_tol_px="15.0"
+        cmd_yaw="{cmd_yaw}"
+        cmd_surge="{cmd_surge}"
+        cmd_sway="{cmd_sway}" />
+
+      <!-- Surge in, bump, reverse out -->
+      <ApproachAndBump
+        flare_dist="{flare_dist}"
+        ball_dropped="{ball_dropped}"
+        bump_dist_px="60.0"
+        surge_speed="0.35"
+        reverse_sec="1.5"
+        current_target="{current_target}"
+        bumped_count="{bumped_count}"
+        cmd_surge="{cmd_surge}"
+        cmd_yaw="{cmd_yaw}" />
+
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- ── Main tree ─────────────────────────────────────────────────────────── -->
+  <BehaviorTree ID="MainTree">
+    <Sequence name="MissionSequence">
+
+      <!-- 1. Dive to operating depth -->
+      <DiveToDepth
+        target_depth="1.0"
+        depth_tol="0.10"
+        depth="{depth}"
+        cmd_heave="{cmd_heave}"
+        mission_status="{mission_status}" />
+
+      <!-- 2. Bump flare 1 -->
+      <SubTree ID="BumpOneFlare"
+        order="{order}"
+        bumped_count="{bumped_count}"
+        current_target="{current_target}"
+        flare_visible="{flare_visible}"
+        flare_color="{flare_color}"
+        flare_yaw_error="{flare_yaw_error}"
+        flare_dist="{flare_dist}"
+        ball_dropped="{ball_dropped}"
+        cmd_yaw="{cmd_yaw}"
+        cmd_surge="{cmd_surge}"
+        cmd_sway="{cmd_sway}" />
+
+      <!-- 3. Bump flare 2 -->
+      <SubTree ID="BumpOneFlare"
+        order="{order}"
+        bumped_count="{bumped_count}"
+        current_target="{current_target}"
+        flare_visible="{flare_visible}"
+        flare_color="{flare_color}"
+        flare_yaw_error="{flare_yaw_error}"
+        flare_dist="{flare_dist}"
+        ball_dropped="{ball_dropped}"
+        cmd_yaw="{cmd_yaw}"
+        cmd_surge="{cmd_surge}"
+        cmd_sway="{cmd_sway}" />
+
+      <!-- 4. Bump flare 3 -->
+      <SubTree ID="BumpOneFlare"
+        order="{order}"
+        bumped_count="{bumped_count}"
+        current_target="{current_target}"
+        flare_visible="{flare_visible}"
+        flare_color="{flare_color}"
+        flare_yaw_error="{flare_yaw_error}"
+        flare_dist="{flare_dist}"
+        ball_dropped="{ball_dropped}"
+        cmd_yaw="{cmd_yaw}"
+        cmd_surge="{cmd_surge}"
+        cmd_sway="{cmd_sway}" />
+
+      <!-- 5. Check & log order compliance -->
+      <CheckOrderCompliance
+        bumped_count="{bumped_count}"
+        in_order="{in_order}"
+        mission_status="{mission_status}" />
+
+    </Sequence>
+  </BehaviorTree>
+
+</root>
